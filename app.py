@@ -3,10 +3,13 @@ import os
 
 import streamlit as st
 
+import adm_theme
+
 from ingest import ingest
 from query import generate_answer, retrieve
 
 st.set_page_config(page_title="PDF Q&A Bot", layout="wide")
+adm_theme.apply()
 st.title("Smart Document / PDF Q&A Bot")
 
 uploaded = st.file_uploader("Drop a PDF", type="pdf")
@@ -23,9 +26,11 @@ if question and os.path.exists("index/faiss.index"):
     hits = retrieve(question)
     answer = generate_answer(question, hits)
     st.markdown("### Answer")
-    st.write(answer)
+    with st.container(border=True, key="adm_main"):
+        st.write(answer)
     with st.expander("Retrieved passages"):
-        for h in hits:
-            st.markdown(f"**p{h['page']}** (score {h['score']:.3f}) — {h['text']}")
+        for i, h in enumerate(hits):
+            with st.container(border=True, key=f"adm_cite_{i}"):
+                st.markdown(f"**p{h['page']}** (score {h['score']:.3f}) — {h['text']}")
 elif question:
     st.warning("Upload a PDF first, or run `python ingest.py` to index the bundled sample.")
